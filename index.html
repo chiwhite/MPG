@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marketing Prompt Generator Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .step-card { transition: all 0.3s ease; }
+        .step-card.active { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .role-option, .purpose-option { transition: all 0.2s ease; }
+        .role-option:hover, .purpose-option:hover { transform: translateY(-1px); }
+        .role-option.selected, .purpose-option.selected { 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .gradient-bg { background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%); }
+        .generated-prompt { 
+            background: #f8fafc; 
+            border-left: 4px solid #1e3a8a;
+            animation: fadeIn 0.5s ease-in;
+        }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        .pulse { animation: pulse 2s infinite; }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <div class="container mx-auto px-4 py-8 max-w-6xl">
+        <!-- Header -->
+        <div class="text-center mb-12">
+            <h1 class="text-4xl font-bold text-gray-800 mb-4">🚀 Marketing Prompt Generator Pro</h1>
+            <p class="text-xl text-gray-600">Create powerful ChatGPT prompts for your marketing needs</p>
+            
+            <!-- Navigation Tabs -->
+            <div class="flex justify-center mt-8" id="main-tabs" style="display: none;">
+                <div class="bg-white rounded-lg p-1 shadow-lg">
+                    <button id="generator-tab" class="px-6 py-2 rounded-md font-medium transition-all gradient-bg text-white">
+                        ⚡ Generator
+                    </button>
+                    <button id="saved-tab" class="px-6 py-2 rounded-md font-medium transition-all text-gray-600 hover:text-gray-800">
+                        💾 My Prompts
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contact Information Form -->
+        <div id="contact-form-section" class="max-w-2xl mx-auto">
+            <div class="bg-white rounded-xl shadow-lg p-8 mb-6">
+                <div class="text-center mb-8">
+                    <div class="text-6xl mb-4">📧</div>
+                    <h2 class="text-3xl font-bold text-gray-800 mb-4">Get Free Access</h2>
+                    <p class="text-gray-600 text-lg">Enter your details below to access the Marketing Prompt Generator and receive updates on new features and templates.</p>
+                </div>
+                
+                <form id="contact-form" class="space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">First Name *</label>
+                            <input type="text" id="first-name" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="John">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Last Name *</label>
+                            <input type="text" id="last-name" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Doe">
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Email Address *</label>
+                        <input type="email" id="email" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="john@company.com">
+                    </div>
+                    
+
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Role/Job Title</label>
+                        <select id="job-role" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            <option value="">Select your role</option>
+                            <option value="Marketing Manager">Marketing Manager</option>
+                            <option value="Content Creator">Content Creator</option>
+                            <option value="Social Media Manager">Social Media Manager</option>
+                            <option value="Digital Marketer">Digital Marketer</option>
+                            <option value="Business Owner">Business Owner</option>
+                            <option value="Freelancer">Freelancer</option>
+                            <option value="Agency Owner">Agency Owner</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Primary Marketing Challenge</label>
+                        <select id="challenge" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            <option value="">What's your biggest challenge?</option>
+                            <option value="Content Creation">Creating engaging content</option>
+                            <option value="Social Media">Social media management</option>
+                            <option value="Email Marketing">Email marketing campaigns</option>
+                            <option value="Lead Generation">Generating leads</option>
+                            <option value="Brand Awareness">Building brand awareness</option>
+                            <option value="Time Management">Not enough time</option>
+                            <option value="Strategy">Developing marketing strategy</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    
+                    <div class="flex items-start">
+                        <input type="checkbox" id="updates-consent" required class="mt-1 mr-3">
+                        <label for="updates-consent" class="text-sm text-gray-600">
+                            I agree to receive updates about new features, templates, and marketing tips. You can unsubscribe at any time. *
+                        </label>
+                    </div>
+                    
+                    <button type="submit" class="w-full gradient-bg text-white py-4 rounded-lg font-semibold text-lg hover:opacity-90 transition-opacity">
+                        🚀 Get Free Access to Prompt Generator
+                    </button>
+                    
+                    <p class="text-center text-sm text-gray-500">
+                        🔒 Your information is secure and will never be shared with third parties.
+                    </p>
+                </form>
+            </div>
+        </div>
+
+        <!-- Generator Tab Content -->
+        <div id="generator-content" class="tab-content">
+            <!-- Progress Bar -->
+            <div class="mb-8">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-sm font-medium text-gray-700">Progress</span>
+                    <span class="text-sm font-medium text-gray-700" id="progress-text">Step 1 of 3</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2">
+                    <div class="gradient-bg h-2 rounded-full transition-all duration-500" id="progress-bar" style="width: 33%"></div>
+                </div>
+            </div>
+
+            <!-- Step 1: Choose Role -->
+            <div class="step-card active bg-white rounded-xl shadow-lg p-8 mb-6" id="step1">
+                <div class="flex items-center mb-6">
+                    <div class="gradient-bg text-white rounded-full w-10 h-10 flex items-center justify-center font-bold mr-4">1</div>
+                    <h2 class="text-2xl font-bold text-gray-800">Choose Your AI Role</h2>
+                </div>
+                <p class="text-gray-600 mb-6">What role should ChatGPT act as for your marketing needs?</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div class="role-option cursor-pointer p-4 border-2 border-gray-200 rounded-lg hover:border-blue-300" data-role="Social Media Manager">
+                        <div class="text-2xl mb-2">📱</div>
+                        <h3 class="font-semibold">Social Media Manager</h3>
+                        <p class="text-sm text-gray-600">Expert in social platforms and engagement</p>
+                    </div>
+                    <div class="role-option cursor-pointer p-4 border-2 border-gray-200 rounded-lg hover:border-blue-300" data-role="Marketing Strategist">
+                        <div class="text-2xl mb-2">🎯</div>
+                        <h3 class="font-semibold">Marketing Strategist</h3>
+                        <p class="text-sm text-gray-600">Strategic planning and campaign development</p>
+                    </div>
+                    <div class="role-option cursor-pointer p-4 border-2 border-gray-200 rounded-lg hover:border-blue-300" data-role="Content Creator">
+                        <div class="text-2xl mb-2">✍️</div>
+                        <h3 class="font-semibold">Content Creator</h3>
+                        <p class="text-sm text-gray-600">Creative writing and content development</p>
+                    </div>
+                    <div class="role-option cursor-pointer p-4 border-2 border-gray-200 rounded-lg hover:border-blue-300" data-role="Email Marketing Specialist">
+                        <div class="text-2xl mb-2">📧</div>
+                        <h3 class="font-semibold">Email Marketing Specialist</h3>
+                        <p class="text-sm text-gray-600">Email campaigns and automation expert</p>
+                    </div>
+                    <div class="role-option cursor-pointer p-4 border-2 border-gray-200 rounded-lg hover:border-blue-300" data-role="Brand Consultant">
+                        <div class="text-2xl mb-2">🏆</div>
+                        <h3 class="font-semibold">Brand Consultant</h3>
+                        <p class="text-sm text-gray-600">Brand positioning and messaging expert</p>
+                    </div>
+                    <div class="role-option cursor-pointer p-4 border-2 border-gray-200 rounded-lg hover:border-blue-300" data-role="Digital Marketing Expert">
+                        <div class="text-2xl mb-2">💻</div>
+                        <h3 class="font-semibold">Digital Marketing Expert</h3>
+                        <p class="text-sm text-gray-600">Online marketing and digital channels</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 2: Choose Purpose -->
+            <div class="step-card bg-white rounded-xl shadow-lg p-8 mb-6 opacity-50" id="step2">
+                <div class="flex items-center mb-6">
+                    <div class="bg-gray-300 text-white rounded-full w-10 h-10 flex items-center justify-center font-bold mr-4">2</div>
+                    <h2 class="text-2xl font-bold text-gray-800">What's Your Goal?</h2>
+                </div>
+                <p class="text-gray-600 mb-6">What type of marketing content do you need help with?</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div class="purpose-option cursor-pointer p-4 border-2 border-gray-200 rounded-lg hover:border-blue-300" data-purpose="Social Media Posts">
+                        <div class="text-2xl mb-2">📲</div>
+                        <h3 class="font-semibold">Social Media Posts</h3>
+                        <p class="text-sm text-gray-600">Instagram, Facebook, Twitter content</p>
+                    </div>
+                    <div class="purpose-option cursor-pointer p-4 border-2 border-gray-200 rounded-lg hover:border-blue-300" data-purpose="Email Campaigns">
+                        <div class="text-2xl mb-2">📬</div>
+                        <h3 class="font-semibold">Email Campaigns</h3>
+                        <p class="text-sm text-gray-600">Newsletters, promotions, sequences</p>
+                    </div>
+                    <div class="purpose-option cursor-pointer p-4 border-2 border-gray-200 rounded-lg hover:border-blue-300" data-purpose="LinkedIn Content">
+                        <div class="text-2xl mb-2">💼</div>
+                        <h3 class="font-semibold">LinkedIn Content</h3>
+                        <p class="text-sm text-gray-600">Professional posts and articles</p>
+                    </div>
+                    <div class="purpose-option cursor-pointer p-4 border-2 border-gray-200 rounded-lg hover:border-blue-300" data-purpose="Blog Posts">
+                        <div class="text-2xl mb-2">📝</div>
+                        <h3 class="font-semibold">Blog Posts</h3>
+                        <p class="text-sm text-gray-600">SEO articles and thought leadership</p>
+                    </div>
+                    <div class="purpose-option cursor-pointer p-4 border-2 border-gray-200 rounded-lg hover:border-blue-300" data-purpose="Ad Copy">
+                        <div class="text-2xl mb-2">🎪</div>
+                        <h3 class="font-semibold">Ad Copy</h3>
+                        <p class="text-sm text-gray-600">Google Ads, Facebook Ads, PPC</p>
+                    </div>
+                    <div class="purpose-option cursor-pointer p-4 border-2 border-gray-200 rounded-lg hover:border-blue-300" data-purpose="Marketing Strategy">
+                        <div class="text-2xl mb-2">📊</div>
+                        <h3 class="font-semibold">Marketing Strategy</h3>
+                        <p class="text-sm text-gray-600">Campaign planning and analysis</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 3: Company Details -->
+            <div class="step-card bg-white rounded-xl shadow-lg p-8 mb-6 opacity-50" id="step3">
+                <div class="flex items-center mb-6">
+                    <div class="bg-gray-300 text-white rounded-full w-10 h-10 flex items-center justify-center font-bold mr-4">3</div>
+                    <h2 class="text-2xl font-bold text-gray-800">Tell Us About Your Business</h2>
+                </div>
+                <p class="text-gray-600 mb-6">Provide some context to make your prompt more specific and effective.</p>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Company/Brand Name</label>
+                        <input type="text" id="company-name" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="e.g., TechStart Inc.">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Industry/Niche</label>
+                        <input type="text" id="industry" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="e.g., SaaS, E-commerce, Fitness, etc.">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Target Audience</label>
+                        <input type="text" id="target-audience" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="e.g., Small business owners, millennials, B2B executives">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Key Goals/Objectives (Optional)</label>
+                        <textarea id="goals" rows="3" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="e.g., Increase brand awareness, drive sales, build community engagement"></textarea>
+                    </div>
+                </div>
+                <button id="generate-btn" class="gradient-bg text-white px-8 py-3 rounded-lg font-semibold mt-6 hover:opacity-90 transition-opacity disabled:opacity-50" disabled>
+                    Generate My Marketing Prompt ✨
+                </button>
+            </div>
+
+            <!-- Generated Prompt -->
+            <div class="bg-white rounded-xl shadow-lg p-8 mb-6 hidden" id="result-section">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">🎉 Your Custom Marketing Prompt</h2>
+                <div class="generated-prompt p-6 rounded-lg mb-6">
+                    <div class="flex justify-between items-start mb-4">
+                        <h3 class="font-semibold text-gray-700">Copy this prompt to ChatGPT:</h3>
+                        <div class="flex gap-2">
+                            <button id="save-prompt-btn" class="bg-green-100 text-green-700 px-4 py-2 rounded-lg text-sm font-medium hover:bg-green-200 transition-colors">
+                                💾 Save Prompt
+                            </button>
+                            <button id="copy-btn" class="bg-blue-100 text-blue-700 px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-200 transition-colors">
+                                📋 Copy Prompt
+                            </button>
+                        </div>
+                    </div>
+                    <div id="generated-prompt-text" class="bg-white p-4 rounded border font-mono text-sm leading-relaxed"></div>
+                </div>
+                <div class="flex gap-4">
+                    <a href="https://chat.openai.com" target="_blank" class="gradient-bg text-white px-6 py-3 rounded-lg font-semibold hover:opacity-90 transition-opacity">
+                        Open ChatGPT 🚀
+                    </a>
+                    <button id="start-over-btn" class="bg-gray-200 text-gray-700 px-6 py-3 rounded-lg font-semibold hover:bg-gray-300 transition-colors">
+                        Create Another Prompt
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Saved Prompts Tab Content -->
+        <div id="saved-content" class="tab-content">
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">💾 My Saved Prompts</h2>
+                <p class="text-gray-600 mb-6">Access your saved prompts and organize them into custom folders</p>
+                
+                <!-- Folder Management -->
+                <div class="bg-white rounded-xl shadow-lg p-6 mb-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-semibold text-gray-800">📁 Folders</h3>
+                        <button id="new-folder-btn" class="bg-blue-100 text-blue-700 px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-200 transition-colors">
+                            + New Folder
+                        </button>
+                    </div>
+                    <div class="flex flex-wrap gap-2" id="folders-list">
+                        <button class="folder-btn active px-4 py-2 rounded-full text-sm font-medium transition-all gradient-bg text-white" data-folder="all">All Prompts</button>
+                        <button class="folder-btn px-4 py-2 rounded-full text-sm font-medium transition-all bg-gray-200 text-gray-700" data-folder="social-media">Social Media</button>
+                        <button class="folder-btn px-4 py-2 rounded-full text-sm font-medium transition-all bg-gray-200 text-gray-700" data-folder="email-campaigns">Email Campaigns</button>
+                        <button class="folder-btn px-4 py-2 rounded-full text-sm font-medium transition-all bg-gray-200 text-gray-700" data-folder="favorites">⭐ Favorites</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Saved Prompts List -->
+            <div id="saved-prompts-list">
+                <div class="text-center py-12">
+                    <div class="text-6xl mb-4">📝</div>
+                    <h3 class="text-xl font-semibold text-gray-600 mb-2">No saved prompts yet</h3>
+                    <p class="text-gray-500 mb-6">Create your first prompt using the Generator tab, then save it to see it here!</p>
+                    <button onclick="switchTab('generator')" class="gradient-bg text-white px-6 py-3 rounded-lg font-semibold hover:opacity-90 transition-opacity">
+                        Create Your First Prompt
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedRole = '';
+        let selectedPurpose = '';
+        let currentStep = 1;
+        let savedPrompts = JSON.parse(localStorage.getItem('savedPrompts') || '[]');
+        let currentFolder = 'all';
+        let userInfo = JSON.parse(localStorage.getItem('userInfo') || 'null');
+        let freeTrialUsed = localStorage.getItem('freeTrialUsed') === 'true';
+
+        // Check if user has already provided contact info
+        if (userInfo) {
+            showMainApp();
+        } else {
+            // Show main app for free trial
+            showMainApp(true);
+        }
+
+        // Contact form submission
+        document.getElementById('contact-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = {
+                firstName: document.getElementById('first-name').value.trim(),
+                lastName: document.getElementById('last-name').value.trim(),
+                email: document.getElementById('email').value.trim(),
+                jobRole: document.getElementById('job-role').value,
+                challenge: document.getElementById('challenge').value,
+                timestamp: new Date().toISOString(),
+                consent: document.getElementById('updates-consent').checked
+            };
+
+            // Store user info locally (in a real app, you'd send this to your server)
+            localStorage.setItem('userInfo', JSON.stringify(formData));
+            userInfo = formData;
+
+            // Show success message and then main app
+            const submitBtn = document.querySelector('#contact-form button[type="submit"]');
+            submitBtn.textContent = '✅ Welcome! Loading your prompt generator...';
+            submitBtn.disabled = true;
+
+            setTimeout(() => {
+                showMainApp();
+            }, 1500);
+
+            // In a real application, you would send this data to your server:
+            // fetch('/api/collect-contact', {
+            //     method: 'POST',
+            //     headers: { 'Content-Type': 'application/json' },
+            //     body: JSON.stringify(formData)
+            // });
+            
+            console.log('User contact info collected:', formData);
+        });
+
+        function showMainApp(isTrial = false) {
+            document.getElementById('contact-form-section').style.display = 'none';
+            document.getElementById('main-tabs').style.display = 'flex';
+            document.getElementById('generator-content').classList.add('active');
+            
+            // Show welcome message
+            const welcomeMsg = document.createElement('div');
+            
+            if (userInfo && userInfo.firstName) {
+                welcomeMsg.className = 'bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-6 text-center';
+                welcomeMsg.innerHTML = `
+                    <strong>Welcome back, ${userInfo.firstName}!</strong> 🎉 
+                    Ready to create amazing marketing prompts? Let's get started!
+                `;
+            } else if (isTrial) {
+                welcomeMsg.className = 'bg-blue-100 border border-blue-400 text-blue-700 px-4 py-3 rounded mb-6 text-center';
+                welcomeMsg.innerHTML = `
+                    <strong>🎁 Free Trial!</strong> Create your first prompt to see how powerful this tool is. 
+                    You'll be asked to register after your first generation to save and access more features.
+                `;
+            }
+            
+            document.getElementById('generator-content').insertBefore(welcomeMsg, document.getElementById('generator-content').firstChild);
+            
+            // Auto-hide welcome message after 7 seconds
+            setTimeout(() => {
+                welcomeMsg.style.display = 'none';
+            }, 7000);
+        }
+
+        // Tab switching functionality
+        function switchTab(tabName) {
+            // Update tab buttons
+            document.querySelectorAll('[id$="-tab"]').forEach(tab => {
+                tab.classList.remove('gradient-bg', 'text-white');
+                tab.classList.add('text-gray-600');
+            });
+            document.getElementById(tabName + '-tab').classList.add('gradient-bg', 'text-white');
+            document.getElementById(tabName + '-tab').classList.remove('text-gray-600');
+
+            // Update content
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById(tabName + '-content').classList.add('active');
+        }
+
+        // Tab event listeners
+        document.getElementById('generator-tab').addEventListener('click', () => switchTab('generator'));
+        document.getElementById('saved-tab').addEventListener('click', () => switchTab('saved'));
+
+        // Folder functionality
+        document.querySelectorAll('.folder-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.folder-btn').forEach(b => {
+                    b.classList.remove('active', 'gradient-bg', 'text-white');
+                    b.classList.add('bg-gray-200', 'text-gray-700');
+                });
+                this.classList.add('active', 'gradient-bg', 'text-white');
+                this.classList.remove('bg-gray-200', 'text-gray-700');
+                
+                currentFolder = this.dataset.folder;
+                displaySavedPrompts();
+            });
+        });
+
+        // Save prompt functionality
+        document.getElementById('save-prompt-btn').addEventListener('click', function() {
+            const promptText = document.getElementById('generated-prompt-text').textContent;
+            const companyName = document.getElementById('company-name').value.trim();
+            const timestamp = new Date().toLocaleString();
+            
+            const savedPrompt = {
+                id: Date.now(),
+                title: `${selectedRole} - ${selectedPurpose}${companyName ? ` (${companyName})` : ''}`,
+                prompt: promptText,
+                role: selectedRole,
+                purpose: selectedPurpose,
+                company: companyName,
+                folder: 'all',
+                favorite: false,
+                timestamp: timestamp
+            };
+
+            savedPrompts.unshift(savedPrompt);
+            localStorage.setItem('savedPrompts', JSON.stringify(savedPrompts));
+            
+            this.textContent = '✅ Saved!';
+            this.classList.remove('bg-green-100', 'text-green-700');
+            this.classList.add('bg-green-200', 'text-green-800');
+            
+            setTimeout(() => {
+                this.textContent = '💾 Save Prompt';
+                this.classList.add('bg-green-100', 'text-green-700');
+                this.classList.remove('bg-green-200', 'text-green-800');
+            }, 2000);
+        });
+
+        // Display saved prompts
+        function displaySavedPrompts() {
+            const container = document.getElementById('saved-prompts-list');
+            let filteredPrompts = savedPrompts;
+
+            if (currentFolder !== 'all') {
+                if (currentFolder === 'favorites') {
+                    filteredPrompts = savedPrompts.filter(p => p.favorite);
+                } else {
+                    filteredPrompts = savedPrompts.filter(p => p.folder === currentFolder);
+                }
+            }
+
+            if (filteredPrompts.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12">
+                        <div class="text-6xl mb-4">📝</div>
+                        <h3 class="text-xl font-semibold text-gray-600 mb-2">No prompts in this folder</h3>
+                        <p class="text-gray-500 mb-6">Create and save prompts to organize them here!</p>
+                        <button onclick="switchTab('generator')" class="gradient-bg text-white px-6 py-3 rounded-lg font-semibold hover:opacity-90 transition-opacity">
+                            Create New Prompt
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filteredPrompts.map(prompt => `
+                <div class="bg-white rounded-xl shadow-lg p-6 mb-4">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <h3 class="text-lg font-semibold text-gray-800 mb-1">${prompt.title}</h3>
+                            <p class="text-sm text-gray-500">${prompt.timestamp}</p>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="toggleFavorite(${prompt.id})" class="text-yellow-500 hover:text-yellow-600 text-xl">
+                                ${prompt.favorite ? '⭐' : '☆'}
+                            </button>
+                            <button onclick="copyPrompt('${prompt.id}')" class="bg-blue-100 text-blue-700 px-3 py-1 rounded text-sm hover:bg-blue-200">
+                                Copy
+                            </button>
+                            <button onclick="deletePrompt(${prompt.id})" class="bg-red-100 text-red-700 px-3 py-1 rounded text-sm hover:bg-red-200">
+                                Delete
+                            </button>
+                        </div>
+                    </div>
+                    <div class="bg-gray-50 p-4 rounded-lg">
+                        <p class="font-mono text-sm text-gray-700 line-clamp-3">${prompt.prompt.substring(0, 200)}...</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Prompt management functions
+        function toggleFavorite(id) {
+            const prompt = savedPrompts.find(p => p.id === id);
+            if (prompt) {
+                prompt.favorite = !prompt.favorite;
+                localStorage.setItem('savedPrompts', JSON.stringify(savedPrompts));
+                displaySavedPrompts();
+            }
+        }
+
+        function copyPrompt(id) {
+            const prompt = savedPrompts.find(p => p.id === id);
+            if (prompt) {
+                navigator.clipboard.writeText(prompt.prompt);
+            }
+        }
+
+        function deletePrompt(id) {
+            if (confirm('Are you sure you want to delete this prompt?')) {
+                savedPrompts = savedPrompts.filter(p => p.id !== id);
+                localStorage.setItem('savedPrompts', JSON.stringify(savedPrompts));
+                displaySavedPrompts();
+            }
+        }
+
+        // Original generator functionality
+        document.querySelectorAll('.role-option').forEach(option => {
+            option.addEventListener('click', function() {
+                document.querySelectorAll('.role-option').forEach(opt => opt.classList.remove('selected'));
+                this.classList.add('selected');
+                selectedRole = this.dataset.role;
+                
+                setTimeout(() => {
+                    document.getElementById('step2').classList.remove('opacity-50');
+                    document.getElementById('step2').classList.add('active');
+                    document.querySelector('#step2 .bg-gray-300').className = 'gradient-bg text-white rounded-full w-10 h-10 flex items-center justify-center font-bold mr-4';
+                    updateProgress(2);
+                }, 300);
+            });
+        });
+
+        document.querySelectorAll('.purpose-option').forEach(option => {
+            option.addEventListener('click', function() {
+                if (!selectedRole) return;
+                
+                document.querySelectorAll('.purpose-option').forEach(opt => opt.classList.remove('selected'));
+                this.classList.add('selected');
+                selectedPurpose = this.dataset.purpose;
+                
+                setTimeout(() => {
+                    document.getElementById('step3').classList.remove('opacity-50');
+                    document.getElementById('step3').classList.add('active');
+                    document.querySelector('#step3 .bg-gray-300').className = 'gradient-bg text-white rounded-full w-10 h-10 flex items-center justify-center font-bold mr-4';
+                    updateProgress(3);
+                    checkGenerateButton();
+                }, 300);
+            });
+        });
+
+        function checkGenerateButton() {
+            const companyName = document.getElementById('company-name').value.trim();
+            const industry = document.getElementById('industry').value.trim();
+            
+            if (selectedRole && selectedPurpose && companyName && industry) {
+                document.getElementById('generate-btn').disabled = false;
+            }
+        }
+
+        document.getElementById('company-name').addEventListener('input', checkGenerateButton);
+        document.getElementById('industry').addEventListener('input', checkGenerateButton);
+
+        document.getElementById('generate-btn').addEventListener('click', function() {
+            // Check if user is on free trial and hasn't registered
+            if (!userInfo && freeTrialUsed) {
+                showRegistrationPrompt();
+                return;
+            }
+
+            const companyName = document.getElementById('company-name').value.trim();
+            const industry = document.getElementById('industry').value.trim();
+            const targetAudience = document.getElementById('target-audience').value.trim();
+            const goals = document.getElementById('goals').value.trim();
+
+            let prompt = `Act as an expert ${selectedRole} with 10+ years of experience in ${industry} marketing. `;
+            prompt += `I need help creating ${selectedPurpose.toLowerCase()} for ${companyName}, a ${industry} company.`;
+            
+            if (targetAudience) {
+                prompt += ` Our target audience is: ${targetAudience}.`;
+            }
+            
+            if (goals) {
+                prompt += ` Our key objectives are: ${goals}.`;
+            }
+            
+            prompt += `\n\nPlease provide specific, actionable, and creative suggestions that align with current marketing best practices. Include examples where helpful and explain the reasoning behind your recommendations.`;
+
+            document.getElementById('generated-prompt-text').textContent = prompt;
+            document.getElementById('result-section').classList.remove('hidden');
+            document.getElementById('result-section').scrollIntoView({ behavior: 'smooth' });
+
+            // Mark free trial as used if user hasn't registered
+            if (!userInfo) {
+                localStorage.setItem('freeTrialUsed', 'true');
+                freeTrialUsed = true;
+                showTrialEndedMessage();
+            }
+        });
+
+        document.getElementById('copy-btn').addEventListener('click', function() {
+            const promptText = document.getElementById('generated-prompt-text').textContent;
+            navigator.clipboard.writeText(promptText).then(() => {
+                this.textContent = '✅ Copied!';
+                setTimeout(() => {
+                    this.textContent = '📋 Copy Prompt';
+                }, 2000);
+            });
+        });
+
+        document.getElementById('start-over-btn').addEventListener('click', function() {
+            // Reset form instead of reloading page
+            document.querySelectorAll('.role-option').forEach(opt => opt.classList.remove('selected'));
+            document.querySelectorAll('.purpose-option').forEach(opt => opt.classList.remove('selected'));
+            document.getElementById('company-name').value = '';
+            document.getElementById('industry').value = '';
+            document.getElementById('target-audience').value = '';
+            document.getElementById('goals').value = '';
+            document.getElementById('result-section').classList.add('hidden');
+            document.getElementById('step2').classList.add('opacity-50');
+            document.getElementById('step3').classList.add('opacity-50');
+            document.getElementById('generate-btn').disabled = true;
+            selectedRole = '';
+            selectedPurpose = '';
+            updateProgress(1);
+        });
+
+        function updateProgress(step) {
+            currentStep = step;
+            const progress = (step / 3) * 100;
+            document.getElementById('progress-bar').style.width = progress + '%';
+            document.getElementById('progress-text').textContent = `Step ${step} of 3`;
+        }
+
+        // Trial management functions
+        function showRegistrationPrompt() {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            modal.innerHTML = `
+                <div class="bg-white rounded-xl shadow-2xl max-w-md w-full mx-4 p-8 text-center">
+                    <div class="text-6xl mb-4">🔒</div>
+                    <h3 class="text-2xl font-bold text-gray-800 mb-4">Free Trial Used!</h3>
+                    <p class="text-gray-600 mb-6">You've used your free prompt generation. Register now to continue creating unlimited prompts and save your work!</p>
+                    <div class="flex gap-4">
+                        <button onclick="showRegistrationForm()" class="gradient-bg text-white px-6 py-3 rounded-lg font-semibold hover:opacity-90 transition-opacity flex-1">
+                            Register Now (Free)
+                        </button>
+                        <button onclick="this.parentElement.parentElement.parentElement.remove()" class="bg-gray-200 text-gray-700 px-4 py-3 rounded-lg font-semibold hover:bg-gray-300 transition-colors">
+                            Maybe Later
+                        </button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        function showTrialEndedMessage() {
+            setTimeout(() => {
+                const trialMsg = document.createElement('div');
+                trialMsg.className = 'bg-yellow-100 border border-yellow-400 text-yellow-700 px-4 py-3 rounded mb-6 text-center';
+                trialMsg.innerHTML = `
+                    <strong>🎉 Great job!</strong> You've used your free prompt generation. 
+                    <button onclick="showRegistrationForm()" class="underline font-semibold hover:text-yellow-800">Register now (free)</button> 
+                    to create unlimited prompts and save your work!
+                `;
+                document.getElementById('result-section').appendChild(trialMsg);
+            }, 2000);
+        }
+
+        function showRegistrationForm() {
+            document.getElementById('main-tabs').style.display = 'none';
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById('contact-form-section').style.display = 'block';
+            
+            // Update form title for returning users
+            document.querySelector('#contact-form-section h2').textContent = 'Complete Registration';
+            document.querySelector('#contact-form-section p').textContent = 'Register to unlock unlimited prompt generation and save your work.';
+            
+            // Remove any existing modals
+            document.querySelectorAll('.fixed.inset-0').forEach(modal => modal.remove());
+        }
+
+        // Disable save button for trial users
+        if (!userInfo) {
+            const saveBtn = document.getElementById('save-prompt-btn');
+            if (saveBtn) {
+                saveBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    showRegistrationPrompt();
+                });
+            }
+        }
+
+        // Initialize saved prompts display
+        displaySavedPrompts();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9742f002259acdc8',t:'MTc1NjAzOTQyOS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
